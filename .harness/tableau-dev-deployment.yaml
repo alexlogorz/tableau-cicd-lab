@@ -29,16 +29,17 @@ pipeline:
                         script: |-
                           set -e
 
-                          echo "Checking Git..."
+                          echo "Testing environment configuration..."
+
+                          echo "Server: $TABLEAU_SERVER"
+                          echo "Site: $TABLEAU_SITE"
+                          echo "Project: $TABLEAU_PROJECT"
+
+                          echo "Checking dependencies..."
+
                           git --version
-
-                          echo "Checking Python..."
                           python3 --version
-
-                          echo "Checking pip..."
                           python3 -m pip --version
-
-                          echo "All dependency checks passed."
                     environmentVariables:
                       - name: GITHUB_TOKEN
                         type: String
