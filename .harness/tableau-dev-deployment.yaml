@@ -55,6 +55,9 @@ pipeline:
                       - name: TABLEAU_PROJECT
                         type: String
                         value: <+env.variables.TABLEAU_PROJECT>
+                      - name: TABLEAU_SITE
+                        type: String
+                        value: <+env.variables.TABLEAU_SITE>
                     outputVariables: []
                   timeout: 10m
         tags: {}
