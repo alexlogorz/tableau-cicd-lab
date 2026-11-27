@@ -1,0 +1,54 @@
+pipeline:
+  name: tableau-dev-deployment
+  identifier: tableaudevdeployment
+  projectIdentifier: TableauCICDLab
+  orgIdentifier: default
+  tags: {}
+  stages:
+    - stage:
+        name: Deploy to DEV
+        identifier: Deploy_to_DEV
+        description: Deploy workbook to dev environment
+        type: Custom
+        spec:
+          environment:
+            environmentRef: Tableau_DEV
+            deployToAll: false
+          execution:
+            steps:
+              - step:
+                  type: ShellScript
+                  name: Deploy Tableau Workbook
+                  identifier: Deploy_Tableau_Workbook
+                  spec:
+                    shell: Bash
+                    executionTarget: {}
+                    source:
+                      type: Inline
+                      spec:
+                        script: |-
+                          set -e
+
+                          echo "Checking Git..."
+                          git --version
+
+                          echo "Checking Python..."
+                          python3 --version
+
+                          echo "Checking pip..."
+                          python3 -m pip --version
+
+                          echo "All dependency checks passed."
+                    environmentVariables:
+                      - name: GITHUB_TOKEN
+                        type: String
+                        value: <+secrets.getValue("GITHUB_TOKEN")>
+                      - name: TABLEAU_TOKEN_SECRET
+                        type: String
+                        value: <+secrets.getValue("TABLEAU_TOKEN")>
+                      - name: TABLEAU_TOKEN_NAME
+                        type: String
+                        value: tableau-dev-pat
+                    outputVariables: []
+                  timeout: 10m
+        tags: {}
