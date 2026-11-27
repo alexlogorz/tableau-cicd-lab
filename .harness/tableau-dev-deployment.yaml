@@ -49,6 +49,12 @@ pipeline:
                       - name: TABLEAU_TOKEN_NAME
                         type: String
                         value: tableau-dev-pat
+                      - name: TABLEAU_SERVER
+                        type: String
+                        value: <+env.variables.TABLEAU_SERVER>
+                      - name: TABLEAU_PROJECT
+                        type: String
+                        value: <+env.variables.TABLEAU_PROJECT>
                     outputVariables: []
                   timeout: 10m
         tags: {}
