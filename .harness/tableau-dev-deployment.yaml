@@ -39,8 +39,23 @@ pipeline:
 
                           echo "Cloning GitHub repository..."
 
-                          git -c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" \
-                              clone --branch main --single-branch \
+                          cat > "$WORK_DIR/git-askpass.sh" <<'EOF'
+                          #!/bin/bash
+                          case "$1" in
+                              *Username*) echo "alexlogorz" ;;
+                              *Password*) echo "$GITHUB_TOKEN" ;;
+                          esac
+                          EOF
+
+                          chmod 700 "$WORK_DIR/git-askpass.sh"
+
+                          export GIT_ASKPASS="$WORK_DIR/git-askpass.sh"
+                          export GIT_TERMINAL_PROMPT=0
+                          export GITHUB_TOKEN
+
+                          git -c credential.helper= clone \
+                              --branch main \
+                              --single-branch \
                               https://github.com/alexlogorz/tableau-cicd-lab.git
 
                           cd tableau-cicd-lab
