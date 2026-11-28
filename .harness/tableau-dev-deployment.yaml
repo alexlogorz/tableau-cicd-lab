@@ -26,20 +26,48 @@ pipeline:
                     source:
                       type: Inline
                       spec:
-                        script: |-
-                          set -e
+                        script: |
 
-                          echo "Testing environment configuration..."
+                          set -euo pipefail
+
+                          echo "Preparing deployment workspace..."
+
+                          WORK_DIR=$(mktemp -d)
+                          trap 'rm -rf "$WORK_DIR"' EXIT
+
+                          cd "$WORK_DIR"
+
+                          echo "Cloning GitHub repository..."
+
+                          git -c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" \
+                              clone --branch main --single-branch \
+                              https://github.com/alexlogorz/tableau-cicd-lab.git
+
+                          cd tableau-cicd-lab
+
+                          echo "Creating Python virtual environment..."
+
+                          python3 -m venv .venv
+                          source .venv/bin/activate
+
+                          echo "Installing dependencies..."
+
+                          python -m pip install --upgrade pip
+                          python -m pip install -r requirements.txt
+
+                          echo "Deployment configuration..."
 
                           echo "Server: $TABLEAU_SERVER"
                           echo "Site: $TABLEAU_SITE"
                           echo "Project: $TABLEAU_PROJECT"
+                          echo "Workbook: $TABLEAU_WORKBOOK"
 
-                          echo "Checking dependencies..."
+                          echo "Deploying Tableau workbook..."
 
-                          git --version
-                          python3 --version
-                          python3 -m pip --version
+                          python scripts/deploy.py \
+                              --workbook workbooks/PermitPugDashboard.twbx
+
+                          echo "Deployment completed successfully."
                     environmentVariables:
                       - name: GITHUB_TOKEN
                         type: String
