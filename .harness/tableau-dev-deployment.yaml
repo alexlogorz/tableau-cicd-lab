@@ -1,0 +1,64 @@
+pipeline:
+  name: tableau-dev-deployment
+  identifier: tableaudevdeployment
+  projectIdentifier: TableauCICDLab
+  orgIdentifier: default
+  tags: {}
+  stages:
+    - stage:
+        name: Deploy to DEV
+        identifier: Deploy_to_DEV
+        description: Deploy workbook to dev environment
+        type: Custom
+        spec:
+          environment:
+            environmentRef: Tableau_DEV
+            deployToAll: false
+          execution:
+            steps:
+              - step:
+                  type: ShellScript
+                  name: Deploy Tableau Workbook
+                  identifier: Deploy_Tableau_Workbook
+                  spec:
+                    shell: Bash
+                    executionTarget: {}
+                    source:
+                      type: Inline
+                      spec:
+                        script: |-
+                          set -e
+
+                          echo "Testing environment configuration..."
+
+                          echo "Server: $TABLEAU_SERVER"
+                          echo "Site: $TABLEAU_SITE"
+                          echo "Project: $TABLEAU_PROJECT"
+
+                          echo "Checking dependencies..."
+
+                          git --version
+                          python3 --version
+                          python3 -m pip --version
+                    environmentVariables:
+                      - name: GITHUB_TOKEN
+                        type: String
+                        value: <+secrets.getValue("GITHUB_TOKEN")>
+                      - name: TABLEAU_TOKEN_SECRET
+                        type: String
+                        value: <+secrets.getValue("TABLEAU_TOKEN")>
+                      - name: TABLEAU_TOKEN_NAME
+                        type: String
+                        value: tableau-dev-pat
+                      - name: TABLEAU_SERVER
+                        type: String
+                        value: <+env.variables.TABLEAU_SERVER>
+                      - name: TABLEAU_PROJECT
+                        type: String
+                        value: <+env.variables.TABLEAU_PROJECT>
+                      - name: TABLEAU_SITE
+                        type: String
+                        value: <+env.variables.TABLEAU_SITE>
+                    outputVariables: []
+                  timeout: 10m
+        tags: {}
