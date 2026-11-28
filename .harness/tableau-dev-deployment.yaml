@@ -102,6 +102,9 @@ pipeline:
                       - name: TABLEAU_SITE
                         type: String
                         value: <+env.variables.TABLEAU_SITE>
+                      - name: TABLEAU_WORKBOOK
+                        type: String
+                        value: <+env.variables.TABLEAU_WORKBOOK>
                     outputVariables: []
                   timeout: 10m
         tags: {}
